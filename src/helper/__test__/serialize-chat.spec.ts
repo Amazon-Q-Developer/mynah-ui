@@ -50,6 +50,7 @@ const exportBuiltCard = (build: (render: HTMLElement) => void): string => {
 
 const withText = (tagName: string, text: string): HTMLElement => Object.assign(document.createElement(tagName), { textContent: text });
 
+// Holds double quotes: never place it inside a double quoted attribute value; use the forms below there.
 const refreshMeta = '<meta http-equiv="refresh" content="0;url=https://remote.example/">';
 // The same meta tag as text inside a double quoted attribute value, quotes included.
 const escapedRefreshMeta = '&lt;meta http-equiv=&quot;refresh&quot; content=&quot;0;url=https://remote.example/&quot;&gt;';
@@ -641,8 +642,8 @@ describe('serialize-chat', () => {
       [ 'cleaned', 'plaintext content', (render: HTMLElement) => render.appendChild(withText('plaintext', refreshMeta)) ],
       [ 'cleaned', 'script text', (render: HTMLElement) => render.appendChild(withText('script', `</script>${refreshMeta}`)) ],
       [ 'cleaned', 'iframe text', (render: HTMLElement) => render.appendChild(withText('iframe', `</iframe>${refreshMeta}`)) ],
-      [ 'cleaned', 'noscript content', (render: HTMLElement) => { render.innerHTML = `<noscript><p title="</noscript>${refreshMeta}"></p></noscript>`; } ],
-      [ 'cleaned', 'svg content', (render: HTMLElement) => { render.innerHTML = `<svg></p><style><a id="</style>${refreshMeta}"></a></style></svg>`; } ],
+      [ 'cleaned', 'noscript content', (render: HTMLElement) => { render.innerHTML = `<noscript><p title="</noscript>${unquotedRefreshMeta}"></p></noscript>`; } ],
+      [ 'cleaned', 'svg content', (render: HTMLElement) => { render.innerHTML = `<svg></p><style><a id="</style>${unquotedRefreshMeta}"></a></style></svg>`; } ],
       [ 'cleaned', 'math content', (render: HTMLElement) => { render.innerHTML = `<math><mtext><table><mglyph><style><!--</style><img title="--&gt;&lt;/mglyph&gt;${escapedRefreshMeta}"></mglyph></table></mtext></math>`; } ],
       [ 'cleaned', 'a frameset', (render: HTMLElement) => { render.appendChild(document.createElement('frameset')).appendChild(document.createElement('frame')).setAttribute('src', 'https://remote.example/'); } ],
       // Outside the allowlist after cleaning, so only text is exported
